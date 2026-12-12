@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>古典鋼琴家典藏巡禮 | AI 樂曲意象與沙龍策展</title>
+  <title>THE CLASSICAL OPUS | Piano Repertoire Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,88 +14,79 @@
   <canvas id="notes-canvas" aria-hidden="true"></canvas>
 
   <div class="page-wrapper">
-    <!-- 沙龍策展頁首 -->
-    <header class="salon-header">
-      <div class="musical-score-meta" aria-hidden="true">
-        <span class="clef-symbol">𝄞</span>
-        <span class="time-sig">4/4</span>
-        <span class="tempo-marking">Andante con moto</span>
-        <span class="pedal-marking">𝄠 &nbsp; Ped. ─────── *</span>
+    <!-- 頂部沙龍標頭（1:1 還原參考圖左右對稱佈局） -->
+    <header class="top-header">
+      <div class="brand-block">
+        <span class="brand-clef" aria-hidden="true">𝄞</span>
+        <div class="brand-titles">
+          <span class="brand-kicker">PIANO REPERTOIRE ARCHIVE</span>
+          <h1 class="brand-main">THE CLASSICAL OPUS</h1>
+        </div>
       </div>
-      <h1 class="site-title">古典鋼琴家典藏巡禮</h1>
-      <p class="site-subtitle">SALON DES MAÎTRES DU PIANO &mdash; AI 樂曲意象畫廊與情境典藏策展</p>
-      <div class="staff-divider" aria-hidden="true">
-        <span class="staff-clef">𝄞</span>
+
+      <div class="header-right-group">
+        <!-- 低調典雅的情境推薦切換鈕 -->
+        <button id="toggle-mood-bar-btn" class="mood-toggle-pill" type="button" aria-expanded="false" aria-controls="mood-curator-panel">
+          <span aria-hidden="true">✦</span> 今日情境推薦
+        </button>
+
+        <div class="score-signature" aria-hidden="true">
+          <div class="time-signature">
+            <span>4</span>
+            <span>4</span>
+          </div>
+          <span class="tempo-text">Andante con moto</span>
+        </div>
       </div>
     </header>
 
-    <!-- 新增功能 2：今日心情 / 聆聽情境推薦區 -->
-    <section class="mood-curator-bar" aria-label="今日心情與聆聽情境推薦">
-      <div class="mood-bar-header">
-        <div class="mood-title-group">
-          <span class="mood-icon" aria-hidden="true">✦</span>
-          <h2 class="mood-title">今日心情 &middot; 聆聽情境推薦</h2>
-          <span class="mood-subtitle">點選此刻心境，為你挑選最契合的鋼琴詩篇</span>
+    <!-- 情境曲目推薦抽屜（點擊頂部按鈕展開，保持初始畫面如參考圖般極簡純粹） -->
+    <section id="mood-curator-panel" class="mood-panel hidden" aria-label="今日心情與聆聽情境推薦">
+      <div class="mood-panel-top">
+        <span class="mood-panel-label">✦ 選擇此刻聆聽心境，從典藏庫篩選專屬樂章：</span>
+        <div id="mood-tags-container" class="mood-pills-row" role="group" aria-label="心情標籤">
+          <button class="mood-pill" type="button" data-mood="深夜放鬆" aria-pressed="false">#深夜放鬆</button>
+          <button class="mood-pill" type="button" data-mood="激昂澎湃" aria-pressed="false">#激昂澎湃</button>
+          <button class="mood-pill" type="button" data-mood="優雅浪漫" aria-pressed="false">#優雅浪漫</button>
+          <button class="mood-pill" type="button" data-mood="詩意冥想" aria-pressed="false">#詩意冥想</button>
+          <button class="mood-pill" type="button" data-mood="明朗輕快" aria-pressed="false">#明朗輕快</button>
         </div>
-        <button id="clear-mood-btn" class="clear-mood-btn hidden" type="button">收合推薦 ✕</button>
       </div>
-
-      <div id="mood-tags-container" class="mood-tags-list" role="group" aria-label="心情標籤篩選">
-        <button class="mood-tag" type="button" data-mood="深夜放鬆" aria-pressed="false">#深夜放鬆</button>
-        <button class="mood-tag" type="button" data-mood="激昂澎湃" aria-pressed="false">#激昂澎湃</button>
-        <button class="mood-tag" type="button" data-mood="優雅浪漫" aria-pressed="false">#優雅浪漫</button>
-        <button class="mood-tag" type="button" data-mood="詩意冥想" aria-pressed="false">#詩意冥想</button>
-        <button class="mood-tag" type="button" data-mood="明朗輕快" aria-pressed="false">#明朗輕快</button>
-      </div>
-
-      <!-- 動態展開的情境推薦曲目廊 -->
-      <div id="mood-results-drawer" class="mood-results-drawer hidden" aria-live="polite">
-        <div class="mood-results-meta">
-          <span id="mood-results-heading" class="mood-results-heading"></span>
-          <span class="mood-results-tip">點擊任一曲目可開啟 AI 意象畫廊賞析</span>
-        </div>
+      <div id="mood-results-area" class="mood-results-area hidden" aria-live="polite">
         <div id="mood-results-grid" class="mood-results-grid"></div>
       </div>
     </section>
 
-    <!-- 雙欄主展區 (1.25fr : 1fr) -->
-    <main class="curatorial-layout">
-      <!-- 左側主展區：燙金邊框與古典飾角 -->
+    <!-- 主雙欄策展佈局 (1.25fr : 1fr) -->
+    <main class="curatorial-grid">
+      <!-- 左側主展區卡片 -->
       <section id="showcase-panel" class="showcase-card" aria-live="polite" aria-label="作曲家典藏主展區">
-        <span class="filigree top-left" aria-hidden="true"></span>
-        <span class="filigree top-right" aria-hidden="true"></span>
-        <span class="filigree bottom-left" aria-hidden="true"></span>
-        <span class="filigree bottom-right" aria-hidden="true"></span>
+        <!-- 左上角雙層 L 形古典飾角（完全還原參考圖細節） -->
+        <span class="corner-ornament" aria-hidden="true"></span>
 
         <div id="showcase-content" class="showcase-inner">
-          <div class="maestro-meta-row">
-            <span id="maestro-era" class="era-badge"></span>
+          <div class="showcase-top-meta">
+            <span id="maestro-era" class="era-label"></span>
             <span id="maestro-years" class="years-label"></span>
-            <span id="maestro-epithet" class="epithet-label"></span>
           </div>
 
-          <h2 id="maestro-name-zh" class="maestro-name-zh"></h2>
-          <p id="maestro-name-en" class="maestro-name-en"></p>
+          <h2 id="maestro-name-en" class="maestro-en-title"></h2>
+          <p id="maestro-subtitle" class="maestro-zh-subtitle"></p>
 
-          <div class="mini-staff-divider" aria-hidden="true">
-            <span>♩ &nbsp; ♪ &nbsp; ♫</span>
-          </div>
+          <!-- 橫貫卡片寬度的精緻五線譜分隔線 -->
+          <div class="staff-lines" aria-hidden="true"></div>
 
+          <!-- 左側金線引言區塊 -->
           <blockquote id="maestro-quote" class="maestro-quote"></blockquote>
 
-          <div class="bio-section">
-            <h3 class="section-heading">
-              <span class="heading-note" aria-hidden="true">𝄞</span> 生平與鋼琴藝術美學
-            </h3>
-            <p id="maestro-bio" class="bio-text"></p>
-          </div>
+          <!-- 生平簡述 -->
+          <p id="maestro-bio" class="maestro-bio"></p>
 
-          <div class="masterpieces-section">
-            <div class="section-heading-row">
-              <h3 class="section-heading">
-                <span class="heading-note" aria-hidden="true">𝄠</span> 精選代表作品典藏錄 <span class="en-sub">Selected Masterpieces</span>
-              </h3>
-              <span class="click-hint">點擊曲目開啟 AI 意象賞析 ↗</span>
+          <!-- 底部深色內嵌曲目典藏框 -->
+          <div class="masterpieces-box">
+            <div class="masterpieces-header">
+              <h3 class="masterpieces-title">SELECTED MASTERPIECES</h3>
+              <span class="masterpieces-tip">點擊曲目開啟 AI 意象賞析</span>
             </div>
             <ul id="masterpieces-list" class="masterpieces-list"></ul>
           </div>
@@ -103,84 +94,75 @@
       </section>
 
       <!-- 右側導覽與畫廊區 -->
-      <aside class="gallery-panel" aria-label="大師畫廊與樂派篩選">
-        <div class="gallery-header">
-          <h2 class="gallery-title">大師典藏名錄 <span class="gallery-en">Maestro Gallery</span></h2>
-          <p class="gallery-hint">點選樂派篩選，或選擇大師卡片以展開典藏手稿</p>
-        </div>
-
+      <aside class="gallery-column" aria-label="大師畫廊與樂派篩選">
+        <!-- 全圓角藥丸型樂派過濾鈕 -->
         <div class="era-tablist" role="tablist" aria-label="音樂樂派分類">
-          <button class="era-tab active" role="tab" aria-selected="true" data-era="All">All</button>
-          <button class="era-tab" role="tab" aria-selected="false" data-era="Baroque">Baroque</button>
-          <button class="era-tab" role="tab" aria-selected="false" data-era="Classical">Classical</button>
-          <button class="era-tab" role="tab" aria-selected="false" data-era="Romantic">Romantic</button>
-          <button class="era-tab" role="tab" aria-selected="false" data-era="Impressionism">Impressionism</button>
+          <button class="era-pill active" role="tab" aria-selected="true" data-era="All">ALL</button>
+          <button class="era-pill" role="tab" aria-selected="false" data-era="Baroque">BAROQUE</button>
+          <button class="era-pill" role="tab" aria-selected="false" data-era="Classical">CLASSICAL</button>
+          <button class="era-pill" role="tab" aria-selected="false" data-era="Romantic">ROMANTIC</button>
+          <button class="era-pill" role="tab" aria-selected="false" data-era="Impressionism">IMPRESSIONISM</button>
         </div>
 
+        <div class="gallery-section-header">
+          <h2 class="gallery-heading"><span aria-hidden="true">✦</span> MAESTRO GALLERY</h2>
+          <span class="gallery-instruction">點選卡片切換大師檔案</span>
+        </div>
+
+        <div class="gallery-divider" aria-hidden="true"></div>
+
+        <!-- 2 欄式大師卡片網格 -->
         <div id="maestro-grid" class="maestro-grid" role="list"></div>
       </aside>
     </main>
-
-    <!-- 頁尾 -->
-    <footer class="salon-footer">
-      <div class="footer-ornament" aria-hidden="true">𝄢 &bull; Ped. * &bull; Fine</div>
-      <p>古典鋼琴家典藏巡禮 &middot; AI Curatorial Exhibition &amp; Musical Imagery Gallery</p>
-    </footer>
   </div>
 
-  <!-- 新增功能 1：AI 樂曲意象畫廊賞析彈窗 (Modal) -->
+  <!-- AI 樂曲意象畫廊賞析彈窗 (Modal) -->
   <div id="artwork-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-work-title">
     <div class="modal-card">
-      <span class="filigree top-left" aria-hidden="true"></span>
-      <span class="filigree top-right" aria-hidden="true"></span>
-      <span class="filigree bottom-left" aria-hidden="true"></span>
-      <span class="filigree bottom-right" aria-hidden="true"></span>
-
+      <span class="corner-ornament" aria-hidden="true"></span>
       <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="關閉賞析視窗">✕</button>
 
-      <div class="modal-grid">
-        <!-- 左側：AI 樂曲專屬意境插畫畫框 -->
-        <div class="modal-artwork-col">
+      <div class="modal-layout">
+        <!-- 左側：AI 樂曲專屬意境插畫 -->
+        <div class="modal-art-col">
           <div class="artwork-frame">
-            <!-- 支援外部 AI 生成圖片，若無則顯示 Canvas 意境繪畫 -->
             <img id="modal-artwork-img" class="artwork-img hidden" alt="">
             <canvas id="modal-artwork-canvas" class="artwork-canvas" width="560" height="420"></canvas>
-            <span id="modal-art-style-badge" class="art-style-badge"></span>
+            <span id="modal-art-style-badge" class="art-style-tag"></span>
           </div>
 
-          <div class="prompt-box">
-            <div class="prompt-box-header">
-              <span class="prompt-label">🎨 Gemini 樂曲意境圖 Prompt</span>
+          <div class="prompt-card">
+            <div class="prompt-card-top">
+              <span class="prompt-title">✦ GEMINI ARTWORK PROMPT</span>
               <button id="copy-prompt-btn" class="copy-prompt-btn" type="button">複製提示詞</button>
             </div>
-            <p id="modal-art-prompt" class="prompt-text"></p>
+            <p id="modal-art-prompt" class="prompt-content"></p>
           </div>
         </div>
 
-        <!-- 右側：曲目賞析、創作背景與聆聽重點 -->
-        <div class="modal-info-col">
-          <div class="modal-meta">
-            <span id="modal-era-badge" class="era-badge"></span>
-            <span id="modal-opus" class="work-opus"></span>
+        <!-- 右側：創作背景與聆聽重點 -->
+        <div class="modal-text-col">
+          <div class="modal-meta-line">
+            <span id="modal-era-label" class="era-label"></span>
+            <span id="modal-opus-label" class="opus-badge"></span>
           </div>
 
           <h2 id="modal-work-title" class="modal-work-title"></h2>
-          <p id="modal-composer-name" class="modal-composer-name"></p>
+          <p id="modal-composer-sub" class="modal-composer-sub"></p>
 
-          <div id="modal-mood-tags" class="modal-mood-tags"></div>
+          <div id="modal-mood-pills" class="modal-mood-pills"></div>
 
-          <div class="mini-staff-divider" aria-hidden="true">
-            <span>𝄞 &nbsp; 𝄠</span>
+          <div class="staff-lines compact" aria-hidden="true"></div>
+
+          <div class="modal-section">
+            <h3 class="modal-sub-heading">創作背景與樂曲故事</h3>
+            <p id="modal-story-text" class="modal-paragraph"></p>
           </div>
 
-          <div class="modal-story-block">
-            <h3 class="modal-section-title">📖 創作背景與樂曲故事</h3>
-            <p id="modal-story-text" class="modal-body-text"></p>
-          </div>
-
-          <div class="modal-listening-block">
-            <h3 class="modal-section-title">🎧 聆聽重點與音響意象</h3>
-            <p id="modal-listening-text" class="modal-body-text"></p>
+          <div class="modal-section">
+            <h3 class="modal-sub-heading">聆聽重點與音響意象</h3>
+            <p id="modal-listening-text" class="modal-paragraph"></p>
           </div>
         </div>
       </div>
