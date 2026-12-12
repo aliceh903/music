@@ -1,0 +1,378 @@
+:root {
+  --bg-parchment: #FAF7F2;
+  --card-bg: rgba(255, 253, 249, 0.92);
+  --ink-dark: #231F20;
+  --ink-muted: #5C5552;
+  --gold-primary: #B08D57;
+  --gold-light: #D4B886;
+  --gold-subtle: rgba(176, 141, 87, 0.15);
+  --border-color: rgba(176, 141, 87, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Noto Serif TC', 'Cormorant Garamond', Georgia, serif;
+  background-color: var(--bg-parchment);
+  color: var(--ink-dark);
+  line-height: 1.8;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* 背景五線譜紋理 */
+.staff-background {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.25;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 12px,
+    var(--gold-light) 12px,
+    var(--gold-light) 13px,
+    transparent 13px,
+    transparent 24px,
+    var(--gold-light) 24px,
+    var(--gold-light) 25px,
+    transparent 25px,
+    transparent 36px,
+    var(--gold-light) 36px,
+    var(--gold-light) 37px,
+    transparent 37px,
+    transparent 48px,
+    var(--gold-light) 48px,
+    var(--gold-light) 49px,
+    transparent 49px,
+    transparent 60px,
+    var(--gold-light) 60px,
+    var(--gold-light) 61px,
+    transparent 61px,
+    transparent 180px
+  );
+  pointer-events: none;
+}
+
+/* 動態漂浮音符層 */
+.floating-notes {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.note-particle {
+  position: absolute;
+  color: var(--gold-primary);
+  opacity: 0;
+  user-select: none;
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(105vh) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.22;
+  }
+  85% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: translateY(-10vh) rotate(15deg);
+    opacity: 0;
+  }
+}
+
+/* 主容器 */
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 2rem;
+}
+
+/* 頁首 */
+.site-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.ornament {
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--gold-primary);
+  font-size: 1.2rem;
+  letter-spacing: 0.25em;
+  margin-bottom: 0.5rem;
+}
+
+.site-header h1 {
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--ink-dark);
+}
+
+.subtitle {
+  font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin-top: 0.4rem;
+}
+
+.divider {
+  width: 140px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+  margin: 1.5rem auto 0;
+}
+
+/* 作曲家按鈕列 */
+.composer-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.composer-btn {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 1rem 0.75rem;
+  cursor: pointer;
+  transition: all 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(35, 31, 32, 0.04);
+}
+
+.composer-btn .btn-en {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.05em;
+  transition: color 0.3s ease;
+}
+
+.composer-btn .btn-zh {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ink-dark);
+  margin-top: 0.2rem;
+  transition: color 0.3s ease;
+}
+
+.composer-btn:hover {
+  border-color: var(--gold-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(176, 141, 87, 0.18);
+}
+
+.composer-btn.active {
+  background: var(--ink-dark);
+  border-color: var(--gold-primary);
+  box-shadow: 0 6px 18px rgba(35, 31, 32, 0.2);
+}
+
+.composer-btn.active .btn-en {
+  color: var(--gold-light);
+}
+
+.composer-btn.active .btn-zh {
+  color: #FAF7F2;
+}
+
+/* 作曲家主展示卡片（雙層古典畫框設計） */
+.composer-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 0.6rem;
+  border-radius: 4px;
+  box-shadow: 0 12px 35px rgba(35, 31, 32, 0.07);
+  backdrop-filter: blur(4px);
+}
+
+.card-inner {
+  border: 1px solid var(--border-color);
+  padding: 2.5rem 2.75rem;
+}
+
+.composer-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.composer-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.years {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--gold-primary);
+  letter-spacing: 0.08em;
+}
+
+.title-tag {
+  font-size: 0.85rem;
+  background-color: var(--gold-subtle);
+  color: var(--ink-dark);
+  padding: 0.15rem 0.75rem;
+  border-radius: 2px;
+  border: 1px solid var(--border-color);
+}
+
+.composer-name {
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-dark);
+}
+
+.composer-en-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+/* 名言引言 */
+.composer-quote {
+  font-style: italic;
+  color: var(--ink-muted);
+  border-left: 3px solid var(--gold-primary);
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  margin-bottom: 2rem;
+  background: linear-gradient(90deg, var(--gold-subtle), transparent);
+}
+
+/* 內文區塊 */
+.composer-bio h3,
+.composer-works h3 {
+  font-size: 1.25rem;
+  color: var(--ink-dark);
+  margin-bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.composer-bio h3::before,
+.composer-works h3::before {
+  content: '♩';
+  color: var(--gold-primary);
+  font-size: 1.3rem;
+}
+
+.composer-bio p {
+  text-align: justify;
+  color: #332E2F;
+  margin-bottom: 2.25rem;
+}
+
+/* 代表作品列表 */
+.works-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.1rem;
+}
+
+.work-item {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  padding: 1.1rem 1.25rem;
+  border-radius: 3px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.work-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-primary);
+}
+
+.work-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink-dark);
+  margin-bottom: 0.25rem;
+}
+
+.work-catalog {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.92rem;
+  color: var(--gold-primary);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.work-desc {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+/* 切換淡入動畫 */
+.fade-in {
+  animation: fadeInContent 0.5s ease forwards;
+}
+
+@keyframes fadeInContent {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 頁尾 */
+.site-footer {
+  text-align: center;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+
+/* RWD 響應式調整 */
+@media (max-width: 768px) {
+  .composer-nav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card-inner {
+    padding: 1.75rem 1.35rem;
+  }
+
+  .site-header h1 {
+    font-size: 2.1rem;
+  }
+
+  .composer-name {
+    font-size: 1.7rem;
+  }
+}
