@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>古典樂章 | Classical Period Composers</title>
+  <!-- 引入典雅襯線字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景裝飾層：五線譜與漂浮音符 -->
+  <div class="staff-background" aria-hidden="true"></div>
+  <div id="floating-notes" class="floating-notes" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- 頁首區塊 -->
+    <header class="site-header">
+      <div class="ornament">𝄞 &bull; 1730 – 1820 &bull; 𝄢</div>
+      <h1>古典樂章</h1>
+      <p class="subtitle">The Classical Era &mdash; 理性、均衡與永恆的旋律殿堂</p>
+      <div class="divider"></div>
+    </header>
+
+    <!-- 作曲家選擇導覽列 -->
+    <nav class="composer-nav" aria-label="古典時期作曲家選單">
+      <button class="composer-btn active" data-composer="haydn">
+        <span class="btn-en">Joseph Haydn</span>
+        <span class="btn-zh">海頓</span>
+      </button>
+      <button class="composer-btn" data-composer="mozart">
+        <span class="btn-en">W. A. Mozart</span>
+        <span class="btn-zh">莫札特</span>
+      </button>
+      <button class="composer-btn" data-composer="beethoven">
+        <span class="btn-en">Ludwig van Beethoven</span>
+        <span class="btn-zh">貝多芬</span>
+      </button>
+      <button class="composer-btn" data-composer="gluck">
+        <span class="btn-en">C. W. Gluck</span>
+        <span class="btn-zh">葛路克</span>
+      </button>
+    </nav>
+
+    <!-- 作曲家詳細內容展示區 -->
+    <main id="composer-display" class="composer-card fade-in">
+      <div class="card-inner">
+        <div class="composer-header">
+          <div class="composer-meta">
+            <span id="composer-years" class="years"></span>
+            <span id="composer-title-tag" class="title-tag"></span>
+          </div>
+          <h2 id="composer-name" class="composer-name"></h2>
+          <p id="composer-en-name" class="composer-en-name"></p>
+        </div>
+
+        <blockquote id="composer-quote" class="composer-quote"></blockquote>
+
+        <section class="composer-bio">
+          <h3>生平與音樂風格</h3>
+          <p id="composer-description"></p>
+        </section>
+
+        <section class="composer-works">
+          <h3>代表作品選粹</h3>
+          <ul id="works-list" class="works-grid"></ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="site-footer">
+      <p>古典時期音樂檔案館 &middot; Classical Music Archive</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
