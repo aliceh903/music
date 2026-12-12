@@ -1,378 +1,679 @@
+/* =========================================
+   1. Design Tokens & Color Palette
+   ========================================= */
 :root {
-  --bg-parchment: #FAF7F2;
-  --card-bg: rgba(255, 253, 249, 0.92);
-  --ink-dark: #231F20;
-  --ink-muted: #5C5552;
-  --gold-primary: #B08D57;
-  --gold-light: #D4B886;
-  --gold-subtle: rgba(176, 141, 87, 0.15);
-  --border-color: rgba(176, 141, 87, 0.35);
+  --bg-core: #0c0e12;
+  --bg-radial: radial-gradient(ellipse at 50% 10%, #1a1f29 0%, #0c0e12 80%);
+  --gold-primary: #d4af37;
+  --gold-soft: #f7e7be;
+  --gold-glow: rgba(212, 175, 55, 0.25);
+  --card-bg: rgba(22, 27, 36, 0.85);
+  --card-bg-hover: rgba(30, 37, 49, 0.95);
+  --text-ivory: #ede8df;
+  --text-muted-gold: #a39e94;
+  --border-subtle: rgba(212, 175, 55, 0.18);
+  --border-strong: rgba(212, 175, 55, 0.55);
+
+  --font-display: 'Cinzel', 'Noto Serif TC', serif;
+  --font-body: 'Cormorant Garamond', 'Noto Serif TC', 'Georgia', serif;
 }
 
-* {
+/* =========================================
+   2. Reset & Base Typography
+   ========================================= */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Noto Serif TC', 'Cormorant Garamond', Georgia, serif;
-  background-color: var(--bg-parchment);
-  color: var(--ink-dark);
-  line-height: 1.8;
+  background-color: var(--bg-core);
+  background-image: var(--bg-radial);
+  background-attachment: fixed;
+  color: var(--text-ivory);
+  font-family: var(--font-body);
+  line-height: 1.75;
   min-height: 100vh;
-  position: relative;
   overflow-x: hidden;
+  position: relative;
 }
 
-/* 背景五線譜紋理 */
-.staff-background {
+/* Canvas 背景層 */
+#notes-canvas {
   position: fixed;
   inset: 0;
-  z-index: -2;
-  opacity: 0.25;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 12px,
-    var(--gold-light) 12px,
-    var(--gold-light) 13px,
-    transparent 13px,
-    transparent 24px,
-    var(--gold-light) 24px,
-    var(--gold-light) 25px,
-    transparent 25px,
-    transparent 36px,
-    var(--gold-light) 36px,
-    var(--gold-light) 37px,
-    transparent 37px,
-    transparent 48px,
-    var(--gold-light) 48px,
-    var(--gold-light) 49px,
-    transparent 49px,
-    transparent 60px,
-    var(--gold-light) 60px,
-    var(--gold-light) 61px,
-    transparent 61px,
-    transparent 180px
-  );
+  width: 100%;
+  height: 100%;
+  z-index: 0;
   pointer-events: none;
 }
 
-/* 動態漂浮音符層 */
-.floating-notes {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.note-particle {
-  position: absolute;
-  color: var(--gold-primary);
-  opacity: 0;
-  user-select: none;
-  animation: floatUp linear infinite;
-}
-
-@keyframes floatUp {
-  0% {
-    transform: translateY(105vh) rotate(0deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.22;
-  }
-  85% {
-    opacity: 0.22;
-  }
-  100% {
-    transform: translateY(-10vh) rotate(15deg);
-    opacity: 0;
-  }
-}
-
-/* 主容器 */
-.container {
-  max-width: 920px;
+/* 主畫布容器：最大寬度 1200px 居中 */
+.page-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 3rem 1.5rem 2rem;
+  padding: 2.75rem 2rem 2.5rem;
 }
 
-/* 頁首 */
-.site-header {
+/* =========================================
+   3. Salon Header & Musical Score Motifs
+   ========================================= */
+.salon-header {
   text-align: center;
   margin-bottom: 2.5rem;
 }
 
-.ornament {
-  font-family: 'Cormorant Garamond', serif;
-  color: var(--gold-primary);
-  font-size: 1.2rem;
-  letter-spacing: 0.25em;
-  margin-bottom: 0.5rem;
-}
-
-.site-header h1 {
-  font-size: 2.75rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  color: var(--ink-dark);
-}
-
-.subtitle {
-  font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;
-  font-size: 1.15rem;
-  font-style: italic;
-  color: var(--ink-muted);
-  margin-top: 0.4rem;
-}
-
-.divider {
-  width: 140px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
-  margin: 1.5rem auto 0;
-}
-
-/* 作曲家按鈕列 */
-.composer-nav {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+.musical-score-meta {
+  display: inline-flex;
+  align-items: center;
   gap: 1rem;
-  margin-bottom: 2.5rem;
+  font-family: var(--font-display);
+  color: var(--gold-primary);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.65rem;
+  padding: 0.3rem 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.composer-btn {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 1rem 0.75rem;
-  cursor: pointer;
-  transition: all 0.35s ease;
+.clef-symbol {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.time-sig {
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.tempo-marking {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--text-ivory);
+}
+
+.pedal-marking {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--text-muted-gold);
+}
+
+.site-title {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold-soft);
+  text-shadow: 0 2px 18px var(--gold-glow);
+  margin-top: 0.25rem;
+}
+
+.site-subtitle {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted-gold);
+  margin-top: 0.45rem;
+}
+
+/* 五線譜裝飾分隔線 */
+.staff-divider {
+  position: relative;
+  height: 21px;
+  max-width: 680px;
+  margin: 1.65rem auto 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(212, 175, 55, 0.35) 0px,
+    rgba(212, 175, 55, 0.35) 1px,
+    transparent 1px,
+    transparent 5px
+  );
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(35, 31, 32, 0.04);
 }
 
-.composer-btn .btn-en {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.9rem;
-  color: var(--ink-muted);
-  letter-spacing: 0.05em;
-  transition: color 0.3s ease;
+.staff-clef {
+  background: #131720;
+  color: var(--gold-primary);
+  font-size: 1.55rem;
+  line-height: 1;
+  padding: 0 0.9rem;
+  border-radius: 50%;
 }
 
-.composer-btn .btn-zh {
-  font-family: 'Noto Serif TC', serif;
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--ink-dark);
-  margin-top: 0.2rem;
-  transition: color 0.3s ease;
+/* =========================================
+   4. Two-Column Curatorial Layout (1.25fr 1fr)
+   ========================================= */
+.curatorial-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 2.25rem;
+  align-items: start;
 }
 
-.composer-btn:hover {
-  border-color: var(--gold-primary);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(176, 141, 87, 0.18);
-}
-
-.composer-btn.active {
-  background: var(--ink-dark);
-  border-color: var(--gold-primary);
-  box-shadow: 0 6px 18px rgba(35, 31, 32, 0.2);
-}
-
-.composer-btn.active .btn-en {
-  color: var(--gold-light);
-}
-
-.composer-btn.active .btn-zh {
-  color: #FAF7F2;
-}
-
-/* 作曲家主展示卡片（雙層古典畫框設計） */
-.composer-card {
+/* =========================================
+   5. Left Panel: Main Showcase Card & Filigree
+   ========================================= */
+.showcase-card {
+  position: relative;
   background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  padding: 0.6rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
   border-radius: 4px;
-  box-shadow: 0 12px 35px rgba(35, 31, 32, 0.07);
-  backdrop-filter: blur(4px);
+  padding: 2.6rem 2.75rem;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    inset 0 0 32px rgba(212, 175, 55, 0.05);
 }
 
-.card-inner {
-  border: 1px solid var(--border-color);
-  padding: 2.5rem 2.75rem;
+/* 內層細金線框 */
+.showcase-card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--border-subtle);
+  pointer-events: none;
 }
 
-.composer-header {
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 1.5rem;
-  margin-bottom: 1.75rem;
+/* 四角幾何古典飾角 (Filigree) */
+.filigree {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.composer-meta {
+.filigree::before,
+.filigree::after {
+  content: '';
+  position: absolute;
+  background: var(--gold-primary);
+}
+
+.filigree.top-left {
+  top: 4px;
+  left: 4px;
+}
+.filigree.top-left::before {
+  width: 22px;
+  height: 2px;
+  top: 0;
+  left: 0;
+}
+.filigree.top-left::after {
+  width: 2px;
+  height: 22px;
+  top: 0;
+  left: 0;
+}
+
+.filigree.top-right {
+  top: 4px;
+  right: 4px;
+}
+.filigree.top-right::before {
+  width: 22px;
+  height: 2px;
+  top: 0;
+  right: 0;
+}
+.filigree.top-right::after {
+  width: 2px;
+  height: 22px;
+  top: 0;
+  right: 0;
+}
+
+.filigree.bottom-left {
+  bottom: 4px;
+  left: 4px;
+}
+.filigree.bottom-left::before {
+  width: 22px;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+}
+.filigree.bottom-left::after {
+  width: 2px;
+  height: 22px;
+  bottom: 0;
+  left: 0;
+}
+
+.filigree.bottom-right {
+  bottom: 4px;
+  right: 4px;
+}
+.filigree.bottom-right::before {
+  width: 22px;
+  height: 2px;
+  bottom: 0;
+  right: 0;
+}
+.filigree.bottom-right::after {
+  width: 2px;
+  height: 22px;
+  bottom: 0;
+  right: 0;
+}
+
+/* 淡入淡出過渡動畫 */
+.showcase-inner {
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.showcase-inner.is-transitioning {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.maestro-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.era-badge {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0c0e12;
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold-primary));
+  padding: 0.18rem 0.75rem;
+  border-radius: 2px;
+}
+
+.years-label {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--gold-soft);
+  letter-spacing: 0.08em;
+}
+
+.epithet-label {
+  font-size: 0.92rem;
+  color: var(--text-muted-gold);
+  font-style: italic;
+}
+
+.maestro-name-zh {
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-ivory);
+  line-height: 1.25;
+}
+
+.maestro-name-en {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-primary);
+  margin-top: 0.2rem;
+}
+
+/* 專屬五線譜分隔飾線 */
+.mini-staff-divider {
+  position: relative;
+  margin: 1.4rem 0;
+  height: 17px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--border-subtle) 0px,
+    var(--border-subtle) 1px,
+    transparent 1px,
+    transparent 4px
+  );
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.6rem;
+  justify-content: center;
+}
+
+.mini-staff-divider span {
+  background: #171c26;
+  color: var(--gold-primary);
+  font-size: 0.95rem;
+  padding: 0 0.85rem;
+  letter-spacing: 0.25em;
+}
+
+/* 大師美學引言 */
+.maestro-quote {
+  font-family: var(--font-body);
+  font-size: 1.18rem;
+  font-style: italic;
+  color: var(--gold-soft);
+  border-left: 2px solid var(--gold-primary);
+  padding: 0.65rem 1.15rem;
+  margin-bottom: 1.75rem;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.09), transparent);
+}
+
+/* 章節標題 */
+.section-heading {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold-soft);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.heading-note {
+  color: var(--gold-primary);
+  font-size: 1.25rem;
+}
+
+.en-sub {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-muted-gold);
+  letter-spacing: 0.06em;
+  margin-left: 0.35rem;
+}
+
+.bio-text {
+  font-size: 1.08rem;
+  color: var(--text-ivory);
+  text-align: justify;
+  margin-bottom: 2rem;
+}
+
+/* 精選代表作品典藏錄 */
+.masterpieces-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.masterpiece-item {
+  background: rgba(12, 14, 18, 0.6);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--gold-primary);
+  padding: 0.85rem 1.15rem;
+  border-radius: 2px;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.masterpiece-item:hover {
+  border-color: var(--border-strong);
+  background: rgba(26, 31, 41, 0.75);
+}
+
+.work-header-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-.years {
-  font-family: 'Cormorant Garamond', serif;
+.work-title {
   font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-ivory);
+}
+
+.work-opus {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--gold-primary);
+  letter-spacing: 0.06em;
+}
+
+.work-note {
+  font-size: 0.96rem;
+  color: var(--text-muted-gold);
+  margin-top: 0.25rem;
+}
+
+/* =========================================
+   6. Right Panel: Maestro Gallery & Tabs
+   ========================================= */
+.gallery-panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1.85rem 1.75rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.gallery-header {
+  margin-bottom: 1.25rem;
+}
+
+.gallery-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--gold-soft);
   letter-spacing: 0.08em;
 }
 
-.title-tag {
-  font-size: 0.85rem;
-  background-color: var(--gold-subtle);
-  color: var(--ink-dark);
-  padding: 0.15rem 0.75rem;
-  border-radius: 2px;
-  border: 1px solid var(--border-color);
+.gallery-en {
+  font-size: 0.88rem;
+  color: var(--gold-primary);
+  font-weight: 400;
+  margin-left: 0.35rem;
 }
 
-.composer-name {
-  font-size: 2.1rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink-dark);
+.gallery-hint {
+  font-size: 0.95rem;
+  color: var(--text-muted-gold);
+  margin-top: 0.2rem;
 }
 
-.composer-en-name {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.25rem;
-  font-style: italic;
-  color: var(--ink-muted);
-}
-
-/* 名言引言 */
-.composer-quote {
-  font-style: italic;
-  color: var(--ink-muted);
-  border-left: 3px solid var(--gold-primary);
-  padding: 0.5rem 0 0.5rem 1.25rem;
-  margin-bottom: 2rem;
-  background: linear-gradient(90deg, var(--gold-subtle), transparent);
-}
-
-/* 內文區塊 */
-.composer-bio h3,
-.composer-works h3 {
-  font-size: 1.25rem;
-  color: var(--ink-dark);
-  margin-bottom: 0.85rem;
+/* 樂派橫向過濾鈕 (WAI-ARIA tablist) */
+.era-tablist {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.composer-bio h3::before,
-.composer-works h3::before {
-  content: '♩';
-  color: var(--gold-primary);
-  font-size: 1.3rem;
-}
-
-.composer-bio p {
-  text-align: justify;
-  color: #332E2F;
-  margin-bottom: 2.25rem;
-}
-
-/* 代表作品列表 */
-.works-grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.1rem;
-}
-
-.work-item {
-  background: #FFFFFF;
-  border: 1px solid var(--border-color);
-  padding: 1.1rem 1.25rem;
-  border-radius: 3px;
-  transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.work-item:hover {
-  transform: translateY(-2px);
-  border-color: var(--gold-primary);
-}
-
-.work-title {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--ink-dark);
-  margin-bottom: 0.25rem;
-}
-
-.work-catalog {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 0.92rem;
-  color: var(--gold-primary);
+.era-tab {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
   font-weight: 600;
-  margin-bottom: 0.4rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted-gold);
+  background: rgba(12, 14, 18, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  padding: 0.42rem 0.78rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
 }
 
-.work-desc {
-  font-size: 0.9rem;
-  color: var(--ink-muted);
-  line-height: 1.6;
+.era-tab:hover {
+  color: var(--gold-soft);
+  border-color: var(--border-strong);
 }
 
-/* 切換淡入動畫 */
-.fade-in {
-  animation: fadeInContent 0.5s ease forwards;
+.era-tab:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
 }
 
-@keyframes fadeInContent {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.era-tab.active,
+.era-tab[aria-selected="true"] {
+  color: #0c0e12;
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold-primary));
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 14px var(--gold-glow);
 }
 
-/* 頁尾 */
-.site-footer {
+/* 作曲家卡片網格 (2 欄式 Grid) */
+.maestro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
+}
+
+.maestro-card {
+  background: rgba(12, 14, 18, 0.72);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 1rem 1.05rem;
+  cursor: pointer;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, background-color 0.28s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.maestro-card:hover {
+  transform: translateY(-3px);
+  background: var(--card-bg-hover);
+  border-color: var(--gold-primary);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 16px var(--gold-glow);
+}
+
+.maestro-card:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+  transform: translateY(-2px);
+}
+
+.maestro-card.selected {
+  background: rgba(34, 41, 54, 0.95);
+  border-color: var(--gold-primary);
+  box-shadow: inset 0 0 18px rgba(212, 175, 55, 0.14), 0 0 16px var(--gold-glow);
+}
+
+.maestro-card.selected::after {
+  content: '𝄞';
+  position: absolute;
+  top: 0.65rem;
+  right: 0.75rem;
+  color: var(--gold-primary);
+  font-size: 1.05rem;
+}
+
+.card-era-tag {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-primary);
+  margin-bottom: 0.3rem;
+}
+
+.card-name-zh {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-ivory);
+  line-height: 1.3;
+}
+
+.card-name-en {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: var(--text-muted-gold);
+  margin-top: 0.15rem;
+}
+
+.card-years {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  color: var(--text-muted-gold);
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* =========================================
+   7. Footer
+   ========================================= */
+.salon-footer {
   text-align: center;
   margin-top: 3rem;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color);
-  font-size: 0.9rem;
-  color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted-gold);
+  font-size: 0.92rem;
   letter-spacing: 0.08em;
 }
 
-/* RWD 響應式調整 */
-@media (max-width: 768px) {
-  .composer-nav {
-    grid-template-columns: repeat(2, 1fr);
+.footer-ornament {
+  font-family: var(--font-display);
+  color: var(--gold-primary);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 0.35rem;
+}
+
+/* =========================================
+   8. Responsive Breakpoint (< 992px)
+   ========================================= */
+@media (max-width: 991px) {
+  .curatorial-layout {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
   }
 
-  .card-inner {
-    padding: 1.75rem 1.35rem;
+  .page-wrapper {
+    padding: 2rem 1.25rem 2rem;
   }
 
-  .site-header h1 {
-    font-size: 2.1rem;
+  .site-title {
+    font-size: 2rem;
+    letter-spacing: 0.12em;
   }
 
-  .composer-name {
-    font-size: 1.7rem;
+  .musical-score-meta {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .showcase-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .maestro-name-zh {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .maestro-grid {
+    grid-template-columns: 1fr;
   }
 }
