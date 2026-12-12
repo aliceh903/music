@@ -804,4 +804,59 @@ body {
 }
 
 .modal-section {
-  margin-bottom: 1.25rem
+  margin-bottom: 1.25rem;
+}
+
+.modal-sub-heading {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-primary);
+  margin-bottom: 0.4rem;
+}
+
+.modal-paragraph {
+  font-size: 1.03rem;
+  color: var(--text-ivory);
+  line-height: 1.8;
+  text-align: justify;
+}
+
+/* =========================================
+   9. Responsive Breakpoints (< 992px)
+   ========================================= */
+@media (max-width: 991px) {
+  .curatorial-grid {
+    grid-template-columns: 1fr;
+    gap: 1.85rem;
+  }
+
+  .modal-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .top-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-right-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .page-wrapper {
+    padding: 1.75rem 1.25rem 2.5rem;
+  }
+
+  .maestro-en-title {
+    font-size: 1.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .maestro-grid {
+    grid-template-columns: 1fr;
+  }
+}
