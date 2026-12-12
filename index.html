@@ -3,76 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>古典樂章 | Classical Period Composers</title>
-  <!-- 引入典雅襯線字體 -->
+  <title>古典鋼琴家典藏巡禮 | Classical Pianists &amp; Composers Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- 背景裝飾層：五線譜與漂浮音符 -->
-  <div class="staff-background" aria-hidden="true"></div>
-  <div id="floating-notes" class="floating-notes" aria-hidden="true"></div>
+  <!-- 純 JS Canvas 漂浮泛音背景 -->
+  <canvas id="notes-canvas" aria-hidden="true"></canvas>
 
-  <div class="container">
-    <!-- 頁首區塊 -->
-    <header class="site-header">
-      <div class="ornament">𝄞 &bull; 1730 – 1820 &bull; 𝄢</div>
-      <h1>古典樂章</h1>
-      <p class="subtitle">The Classical Era &mdash; 理性、均衡與永恆的旋律殿堂</p>
-      <div class="divider"></div>
+  <div class="page-wrapper">
+    <!-- 沙龍策展頁首 -->
+    <header class="salon-header">
+      <div class="musical-score-meta" aria-hidden="true">
+        <span class="clef-symbol">𝄞</span>
+        <span class="time-sig">4/4</span>
+        <span class="tempo-marking">Andante con moto</span>
+        <span class="pedal-marking">𝄠 &nbsp; Ped. ─────── *</span>
+      </div>
+      <h1 class="site-title">古典鋼琴家典藏巡禮</h1>
+      <p class="site-subtitle">SALON DES MAÎTRES DU PIANO &mdash; 跨越世紀的黑白鍵詩篇與典藏樂譜</p>
+      <div class="staff-divider" aria-hidden="true">
+        <span class="staff-clef">𝄞</span>
+      </div>
     </header>
 
-    <!-- 作曲家選擇導覽列 -->
-    <nav class="composer-nav" aria-label="古典時期作曲家選單">
-      <button class="composer-btn active" data-composer="haydn">
-        <span class="btn-en">Joseph Haydn</span>
-        <span class="btn-zh">海頓</span>
-      </button>
-      <button class="composer-btn" data-composer="mozart">
-        <span class="btn-en">W. A. Mozart</span>
-        <span class="btn-zh">莫札特</span>
-      </button>
-      <button class="composer-btn" data-composer="beethoven">
-        <span class="btn-en">Ludwig van Beethoven</span>
-        <span class="btn-zh">貝多芬</span>
-      </button>
-      <button class="composer-btn" data-composer="gluck">
-        <span class="btn-en">C. W. Gluck</span>
-        <span class="btn-zh">葛路克</span>
-      </button>
-    </nav>
+    <!-- 雙欄主展區 (1.25fr : 1fr) -->
+    <main class="curatorial-layout">
+      <!-- 左側主展區：燙金邊框與古典飾角 -->
+      <section id="showcase-panel" class="showcase-card" aria-live="polite" aria-label="作曲家典藏主展區">
+        <!-- 四角幾何古典飾角 (Filigree) -->
+        <span class="filigree top-left" aria-hidden="true"></span>
+        <span class="filigree top-right" aria-hidden="true"></span>
+        <span class="filigree bottom-left" aria-hidden="true"></span>
+        <span class="filigree bottom-right" aria-hidden="true"></span>
 
-    <!-- 作曲家詳細內容展示區 -->
-    <main id="composer-display" class="composer-card fade-in">
-      <div class="card-inner">
-        <div class="composer-header">
-          <div class="composer-meta">
-            <span id="composer-years" class="years"></span>
-            <span id="composer-title-tag" class="title-tag"></span>
+        <div id="showcase-content" class="showcase-inner">
+          <div class="maestro-meta-row">
+            <span id="maestro-era" class="era-badge"></span>
+            <span id="maestro-years" class="years-label"></span>
+            <span id="maestro-epithet" class="epithet-label"></span>
           </div>
-          <h2 id="composer-name" class="composer-name"></h2>
-          <p id="composer-en-name" class="composer-en-name"></p>
+
+          <h2 id="maestro-name-zh" class="maestro-name-zh"></h2>
+          <p id="maestro-name-en" class="maestro-name-en"></p>
+
+          <!-- 專屬五線譜分隔飾線 -->
+          <div class="mini-staff-divider" aria-hidden="true">
+            <span>♩ &nbsp; ♪ &nbsp; ♫</span>
+          </div>
+
+          <!-- 大師美學引言 -->
+          <blockquote id="maestro-quote" class="maestro-quote"></blockquote>
+
+          <!-- 生平簡述 -->
+          <div class="bio-section">
+            <h3 class="section-heading">
+              <span class="heading-note" aria-hidden="true">𝄞</span> 生平與鋼琴藝術美學
+            </h3>
+            <p id="maestro-bio" class="bio-text"></p>
+          </div>
+
+          <!-- 精選代表作品典藏錄 -->
+          <div class="masterpieces-section">
+            <h3 class="section-heading">
+              <span class="heading-note" aria-hidden="true">𝄠</span> 精選代表作品典藏錄 <span class="en-sub">Selected Masterpieces</span>
+            </h3>
+            <ul id="masterpieces-list" class="masterpieces-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側導覽與畫廊區 -->
+      <aside class="gallery-panel" aria-label="大師畫廊與樂派篩選">
+        <div class="gallery-header">
+          <h2 class="gallery-title">大師典藏名錄 <span class="gallery-en">Maestro Gallery</span></h2>
+          <p class="gallery-hint">點選樂派篩選，或選擇大師卡片以展開典藏手稿</p>
         </div>
 
-        <blockquote id="composer-quote" class="composer-quote"></blockquote>
+        <!-- 樂派橫向過濾鈕 (WAI-ARIA tablist) -->
+        <div class="era-tablist" role="tablist" aria-label="音樂樂派分類">
+          <button class="era-tab active" role="tab" aria-selected="true" data-era="All">All</button>
+          <button class="era-tab" role="tab" aria-selected="false" data-era="Baroque">Baroque</button>
+          <button class="era-tab" role="tab" aria-selected="false" data-era="Classical">Classical</button>
+          <button class="era-tab" role="tab" aria-selected="false" data-era="Romantic">Romantic</button>
+          <button class="era-tab" role="tab" aria-selected="false" data-era="Impressionism">Impressionism</button>
+        </div>
 
-        <section class="composer-bio">
-          <h3>生平與音樂風格</h3>
-          <p id="composer-description"></p>
-        </section>
-
-        <section class="composer-works">
-          <h3>代表作品選粹</h3>
-          <ul id="works-list" class="works-grid"></ul>
-        </section>
-      </div>
+        <!-- 作曲家卡片網格 (2 欄式 Grid) -->
+        <div id="maestro-grid" class="maestro-grid" role="list"></div>
+      </aside>
     </main>
 
     <!-- 頁尾 -->
-    <footer class="site-footer">
-      <p>古典時期音樂檔案館 &middot; Classical Music Archive</p>
+    <footer class="salon-footer">
+      <div class="footer-ornament" aria-hidden="true">𝄢 &bull; Ped. * &bull; Fine</div>
+      <p>古典鋼琴家典藏巡禮 &middot; Classical Piano Curatorial Exhibition</p>
     </footer>
   </div>
 
